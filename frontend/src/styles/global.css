@@ -251,3 +251,25 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 案例复核回执 */
+.review-panel { margin: 18px 0; padding: 18px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.review-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.review-head h3 { margin: 0; font-size: 20px; }
+.review-editor { display: block; margin: 12px 0; }
+.review-editor span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.review-editor textarea { width: 100%; box-sizing: border-box; font: 12px/1.6 "IBM Plex Mono", monospace; border: 1px solid #9eafa4; border-radius: 6px; padding: 10px; resize: vertical; }
+.review-notice { background: #eef4e6; border-left: 3px solid #708c70; padding: 8px 12px; font-size: 13px; }
+.review-receipt { margin-top: 14px; }
+.review-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #344e40; margin-bottom: 10px; font-weight: 600; }
+.review-table td { vertical-align: top; }
+.review-segments { min-width: 18em; }
+.review-segment { display: block; margin-bottom: 6px; font-size: 12px; line-height: 1.5; }
+.review-suggestion { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #fafcfa; }
+.review-suggestion h4, .review-attempts h4 { margin: 0 0 8px; }
+.review-conflict { background: #fdf3e7; border-left: 3px solid #ab6e29; padding: 8px 12px; }
+.review-applicability { display: block; font-size: 13px; margin: 4px 0 0 12px; }
+.review-pre { white-space: pre-wrap; font: 12px/1.7 "IBM Plex Mono", monospace; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; }
+.review-note { color: var(--muted); font-size: 12px; white-space: pre-wrap; }
+.review-attempts { margin-top: 20px; }
+.review-attempts td { font-size: 12px; }

@@ -34,6 +34,12 @@ class Store:
     def edit(self, module):
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
+            # 复核回执等运行期模块不在种子数据里，写入前先补一行空记录，
+            # 否则 UPDATE 找不到行会让内容静默丢失。
+            db.execute(
+                "INSERT OR IGNORE INTO modules (name, records) VALUES (?, '[]')",
+                (module,),
+            )
             records = self.read(db, module)
             token = self.active.set((db, module, records))
             try:
@@ -53,7 +59,12 @@ class Store:
         return json.loads(row[0]) if row else []
 
     def module_names(self):
-        return sorted(SEED_ROWS)
+        return sorted(self.all_module_names())
+
+    def all_module_names(self):
+        """磁盘上实际存在的模块名，包含运行期新增的复核回执。"""
+        with closing(self.connect()) as db:
+            return [name for (name,) in db.execute("SELECT name FROM modules ORDER BY name")]
 
     def rows(self, module):
         active = self.active.get()
@@ -72,6 +83,10 @@ class Store:
             for key, encoded in db.execute(
                 "SELECT name, records FROM modules ORDER BY name"
             ):
+                if key.startswith("__"):
+                    # 运行期内部模块（如案例复核回执）不进入运营看板，
+                    # 避免按业务模块数统计时把内部账本算成业务对象。
+                    continue
                 rows = json.loads(encoded)
                 modules.append(
                     dict(

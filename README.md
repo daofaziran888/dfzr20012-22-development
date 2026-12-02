@@ -69,6 +69,42 @@ npm run dev
 | 外聘意见 | `external_opinion` | 意见书 | 律所名称、出具日期、法律意见 |
 | 案例库 | `knowledge` | 案例 | 案例名称、案由分类、裁判结果 |
 
+## 案例复核回执（案例库批量核验）
+
+案例库没有对多条待收录案例的批量核验入口，复核回执补上这一环：
+法务在一个批量请求里核对不同案例原文，修正建议按回执关联获准引用的具体论点。
+
+- 后端：`app/services/knowledge_review.py`（复核逻辑）、`app/services/judgment_registry.py`
+  （实际裁判原文版本登记表）、`app/routers/knowledge_review.py`（接口）。
+- 前端：`frontend/src/views/KnowledgeReviewPanel.vue`，挂在案例库页面顶部。
+
+规则：
+
+- 同一裁判的多份转录只算 **一个独立依据**，建议按裁判归并，转录出处单列。
+- 可引用段必须逐字落在实际裁判原文的某一版（登记版本或本次上传的原文快照），
+  回执记 `实际原文版本` 与 `来源摘要`；找不到就整条判“核验不通过”。
+- 来源附件读不到的案例标 **待补证**：不收录、不作建议依据，回执逐条保留结果。
+- 同一批次重复提交按批次编号幂等返回原回执，不新增尝试、不重复收录。
+- 相反结论按结论极性识别并同时保留，不能以接收先后取舍；两者都可引用时，
+  建议必须逐条写明适用情形，否则不能送审。
+- 修正建议的每个引用段都带 `回执 + 复核次数 + 案例 + 论点` 出处，
+  送审只能使用回执中核验通过、且不在待补证案例里的段落。
+
+接口：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/api/knowledge/review/demo` | 示例批次（A01/A02 同裁判转录、A03 相反结论、A02 附件不可读） |
+| `POST` | `/api/knowledge/review/batches` | 提交批量复核；带 `receipt_id` 等同重试 |
+| `GET` | `/api/knowledge/review/{receipt_id}` | 回执及全部逐条结果 |
+| `POST` | `/api/knowledge/review/{receipt_id}/retry` | 补齐附件后用原回执重试 |
+| `GET` | `/api/knowledge/review/{receipt_id}/attempts` | 对比每次建议采用了哪一组案例 |
+| `POST` | `/api/knowledge/review/{receipt_id}/suggestions/{id}/submit` | 送审有依据的修正段 |
+
+界面操作顺序：载入示例批次 → 提交批量复核（得到第 1 次建议，A02 待补证）
+→ 点“补齐 A02 附件后用原回执重试”（第 2 次建议，采用 A01/A02/A03）
+→ 在“按复核次数对比”里核对两次建议分别采用的案例。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
